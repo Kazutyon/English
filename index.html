@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>⚡ 瞬間英作文トレーナー</title>
+    <style>
+        :root {
+            --primary:       #4f46e5;
+            --primary-dark:  #3730a3;
+            --primary-light: #818cf8;
+            --success:       #10b981;
+            --success-light: #d1fae5;
+            --warning:       #f59e0b;
+            --warning-light: #fef3c7;
+            --danger:        #ef4444;
+            --danger-light:  #fee2e2;
+            --bg:            #f8fafc;
+            --card:          #ffffff;
+            --text:          #1e293b;
+            --text-muted:    #64748b;
+            --border:        #e2e8f0;
+            --shadow:        0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -1px rgba(0,0,0,.06);
+            --radius:        12px;
+            --radius-sm:     8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 16px 16px 40px;
+            padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+        }
+
+        /* ---- Screens ---- */
+        .screen { display: none; animation: fadeIn .25s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0);   }
+        }
+
+        /* ---- Header ---- */
+        .header { text-align: center; padding: 24px 0 16px; }
+        .header h1 { font-size: 22px; font-weight: 800; color: var(--primary); letter-spacing: -.5px; }
+        .header p  { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+        /* ---- Stats bar ---- */
+        .stats-bar { display: flex; gap: 8px; margin-bottom: 16px; }
+        .stat-card {
+            flex: 1;
+            background: var(--card);
+            border-radius: var(--radius-sm);
+            padding: 12px 8px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        .stat-card .value { font-size: 24px; font-weight: 800; color: var(--primary); line-height: 1; }
+        .stat-card .label { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .5px; }
+
+        /* ---- Card ---- */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+
+        /* ---- Progress ---- */
+        .progress-wrap { margin-bottom: 16px; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+        .progress-bar  { background: var(--border); border-radius: 999px; height: 8px; overflow: hidden; }
+        .progress-fill {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            height: 100%;
+            border-radius: 999px;
+            transition: width .4s ease;
+        }
+
+        /* ---- Weakness list ---- */
+        .section-label { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+        .weakness-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .weakness-item:last-child { border-bottom: none; }
+        .weak-badge {
+            background: var(--danger-light);
+            color: var(--danger);
+            border-radius: 20px;
+            padding: 2px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .no-weakness { font-size: 13px; color: var(--text-muted); font-style: italic; text-align: center; padding: 10px; }
+
+        /* ---- Buttons ---- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 14px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            line-height: 1;
+            transition: all .15s ease;
+            font-family: inherit;
+            -webkit-appearance: none;
+        }
+        .btn:active { transform: scale(.97); opacity: .9; }
+        .btn-primary  { background: var(--primary);  color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-success  { background: var(--success);  color: #fff; }
+        .btn-danger   { background: var(--danger);   color: #fff; }
+        .btn-warning  { background: var(--warning);  color: #fff; }
+        .btn-outline  { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+        .btn-ghost    { background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+        .btn-sm       { padding: 10px 16px; font-size: 14px; }
+        .btn-row      { display: flex; gap: 8px; }
+        .btn-row .btn { flex: 1; }
+        .mt-8  { margin-top: 8px;  }
+        .mt-12 { margin-top: 12px; }
+        .mt-16 { margin-top: 16px; }
+
+        /* ---- Mode cards ---- */
+        .mode-cards { display: flex; flex-direction: column; gap: 12px; }
+        .mode-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: all .15s ease;
+        }
+        .mode-card:hover, .mode-card:active { border-color: var(--primary); background: #f0f0ff; }
+        .mode-card-icon  { font-size: 32px; margin-bottom: 8px; }
+        .mode-card-title { font-size: 17px; font-weight: 700; }
+        .mode-card-desc  { font-size: 13px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+
+        /* ---- Practice screen ---- */
+        .q-counter { text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 14px; }
+        .q-counter span { font-weight: 800; color: var(--primary); }
+
+        .genre-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 999px;
+            padding: 3px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .jp-sentence {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            text-align: center;
+            line-height: 1.6;
+            padding: 24px 16px;
+            background: linear-gradient(135deg, #ede9ff, #e0e7ff);
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+        }
+
+        .dictation-display { text-align: center; padding: 28px 16px; margin-bottom: 12px; }
+        .dictation-icon { font-size: 60px; display: block; margin-bottom: 10px; }
+        .dictation-hint { font-size: 14px; color: var(--text-muted); }
+
+        .audio-btn {
+            background: var(--primary-light);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 12px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 auto 16px;
+            font-family: inherit;
+            transition: all .15s ease;
+        }
+        .audio-btn:active { transform: scale(.97); }
+
+        .input-label { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+        .input-area  { margin-bottom: 12px; }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 16px;
+            color: var(--text);
+            background: var(--card);
+            resize: none;
+            outline: none;
+            transition: border-color .15s ease;
+            font-family: inherit;
+            line-height: 1.5;
+        }
+        textarea:focus, input[type="text"]:focus { border-color: var(--primary); }
+
+        /* ---- Mic button ---- */
+        .mic-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 16px auto 10px;
+            transition: all .15s ease;
+            box-shadow: 0 0 0 0 rgba(79,70,229,.4);
+        }
+        .mic-btn:disabled { background: var(--border); cursor: not-allowed; }
+        .mic-btn.listening {
+            background: var(--danger);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%   { box-shadow: 0 0 0  0  rgba(239,68,68,.4); }
+            70%  { box-shadow: 0 0 0 18px rgba(239,68,68,0);  }
+            100% { box-shadow: 0 0 0  0  rgba(239,68,68,0);  }
+        }
+
+        .speech-result {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            font-size: 15px;
+            min-height: 52px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        .speech-result.placeholder { color: var(--text-muted); font-size: 13px; }
+
+        .hint { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 6px; }
+        .speech-status { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 8px; }
+
+        /* ---- Result screen ---- */
+        .result-emoji { text-align: center; font-size: 72px; margin-bottom: 10px; line-height: 1; }
+        .result-label { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 18px; }
+        .result-label.correct { color: var(--success); }
+        .result-label.partial  { color: var(--warning); }
+        .result-label.wrong    { color: var(--danger);  }
+
+        .answer-box { border-radius: var(--radius-sm); padding: 14px; margin-bottom: 10px; }
+        .answer-box .answer-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-muted); margin-bottom: 6px; }
+        .answer-box .answer-text  { font-size: 17px; font-weight: 500; line-height: 1.6; }
+
+        .box-user    { background: var(--bg); border: 1px solid var(--border); }
+        .box-correct { background: var(--success-light); border: 1px solid var(--success); }
+        .box-diff    { background: #fff7ed; border: 1px solid var(--warning); }
+        .box-diff .answer-label { color: #92400e; }
+
+        /* diff word coloring */
+        .dw-ok   { color: var(--success); }
+        .dw-bad  { color: var(--danger); text-decoration: underline; text-decoration-style: wavy; }
+
+        .play-again-btn {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+            margin-bottom: 12px;
+            transition: background .15s;
+        }
+        .play-again-btn:active { background: var(--border); }
+
+        .retry-section { margin-bottom: 12px; }
+
+        /* ---- Clear screen ---- */
+        .clear-wrap { text-align: center; padding: 32px 0; }
+        .clear-emoji  { font-size: 80px; display: block; margin-bottom: 16px; }
+        .clear-title  { font-size: 28px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+        .clear-sub    { font-size: 15px; color: var(--text-muted); line-height: 1.6; margin-bottom: 24px; }
+        .clear-stats  { display: flex; justify-content: center; gap: 32px; margin-bottom: 28px; }
+        .clear-stat .v { font-size: 40px; font-weight: 800; color: var(--primary); display: block; }
+        .clear-stat .l { font-size: 12px; color: var(--text-muted); }
+
+        /* ---- Misc ---- */
+        .mode-chip {
+            display: inline-block;
+            background: var(--primary-light);
+            color: #fff;
+            border-radius: 999px;
+            padding: 3px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        /* ---- 中断ボタン ---- */
+        .quit-btn {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            touch-action: manipulation;
+            font-family: inherit;
+            flex-shrink: 0;
+        }
+        .quit-btn:active { background: var(--bg); }
+
+        .quit-confirm-box {
+            background: var(--warning-light);
+            border: 1px solid var(--warning);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        /* ---- ゆっくり再生ボタン ---- */
+        .audio-btn-slow {
+            background: #fff;
+            color: var(--primary);
+            border: 2px solid var(--primary-light);
+            margin-top: 6px;
+        }
+
+        /* ---- 復習バッジ ---- */
+        .requeue-label { color: var(--warning); font-weight: 800; }
+
+        /* ---- Segmented control (設定画面) ---- */
+        .seg-control {
+            display: flex;
+            gap: 4px;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            padding: 4px;
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+        .seg-btn {
+            flex: 1;
+            padding: 10px 4px;
+            border: none;
+            border-radius: calc(var(--radius-sm) - 2px);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            transition: all .15s ease;
+            touch-action: manipulation;
+        }
+        .seg-btn.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(79,70,229,.35);
+        }
+
+        /* ---- touch-action: タップ遅延を除去 ---- */
+        .btn, .mode-card, .audio-btn, .mic-btn, .play-again-btn {
+            touch-action: manipulation;
+        }
+
+        /* ---- タグトグルボタン（マイリスト用） ---- */
+        .tag-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+        .tag-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--card);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all .15s ease;
+            font-family: inherit;
+            touch-action: manipulation;
+            line-height: 1.3;
+            color: var(--text-muted);
+        }
+        .tag-btn:active { transform: scale(.96); }
+        .tag-btn.on-fav  { border-color: #f43f5e; background: #fff1f2; color: #f43f5e; }
+        .tag-btn.on-rev  { border-color: #3b82f6; background: #eff6ff; color: #3b82f6; }
+        .tag-btn.on-weak { border-color: #f59e0b; background: #fef3c7; color: #f59e0b; }
+
+        /* ---- マイリスト画面 ---- */
+        .mylist-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+        .mylist-tab {
+            flex: 1;
+            padding: 10px 4px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--card);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all .15s ease;
+            font-family: inherit;
+            touch-action: manipulation;
+            color: var(--text-muted);
+        }
+        .mylist-tab:active { transform: scale(.96); }
+        .mylist-tab.active-tab { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        .mylist-empty { font-size: 14px; color: var(--text-muted); text-align: center; padding: 24px 0; font-style: italic; }
+
+        .mylist-item {
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .mylist-item:last-child { border-bottom: none; }
+        .mylist-item .m-jp { font-size: 15px; font-weight: 700; margin-bottom: 3px; line-height: 1.5; }
+        .mylist-item .m-en { font-size: 14px; color: var(--text-muted); margin-bottom: 3px; line-height: 1.5; }
+        .mylist-item .m-genre {
+            display: inline-block;
+            background: var(--primary-light);
+            color: #fff;
+            border-radius: 999px;
+            padding: 2px 10px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .mylist-item .m-actions { display: flex; gap: 8px; margin-top: 8px; }
+        .mylist-item .m-actions button {
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--bg);
+            color: var(--text-muted);
+            font-family: inherit;
+            touch-action: manipulation;
+        }
+        .mylist-item .m-actions button:active { background: var(--border); }
+
+        /* ---- Toast 通知 ---- */
+        #toast {
+            position: fixed;
+            bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            background: #1e293b;
+            color: #fff;
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity .25s ease, transform .25s ease;
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 9999;
+            max-width: calc(100vw - 40px);
+            text-align: center;
+        }
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (min-width: 600px) {
+            .app { padding: 24px 24px 48px; }
+            .header h1 { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+
+<!-- ===================================================
+     SCREEN 1: DASHBOARD
+=================================================== -->
+<div id="scr-dashboard" class="screen">
+    <div class="header">
+        <h1>⚡ 瞬間英作文</h1>
+        <p>英語の型を反射で出せるようにする</p>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="value" id="s-streak">0</div>
+            <div class="label">🔥 Streak</div>
+        </div>
+        <div class="stat-card">
+            <div class="value" id="s-total">0</div>
+            <div class="label">✅ Solved</div>
+        </div>
+        <div class="stat-card">
+            <div class="value" id="s-count">5</div>
+            <div class="label">📚 問題数</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="progress-wrap">
+            <div class="progress-label">
+                <span>今日の進捗</span>
+                <span id="prog-text">0 / 5</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+            </div>
+        </div>
+        <button class="btn btn-primary" onclick="UI.goModeSelect()">📝 今日の練習をはじめる</button>
+    </div>
+
+    <div class="card">
+        <div class="section-label">🎯 苦手な文 TOP3</div>
+        <div id="weakness-list"><div class="no-weakness">まだデータがありません</div></div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="btn btn-ghost btn-sm" onclick="Settings.open()" style="flex:1;color:var(--text-muted)">
+            ⚙️ 設定
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="Mylist.open()" style="flex:1;color:var(--text-muted)">
+            📚 マイリスト
+        </button>
+    </div>
+</div>
+
+
+<!-- ===================================================
+     SCREEN 2: MODE SELECT
+=================================================== -->
+<div id="scr-mode" class="screen">
+    <div class="header">
+        <h1>モード選択</h1>
+        <p>どのモードで練習しますか？</p>
+    </div>
+    <div class="mode-cards">
+        <div class="mode-card" onclick="onModeSelect('type')">
+            <div class="mode-card-icon">⌨️</div>
+            <div class="mode-card-title">日本語 → 英語入力</div>
+            <div class="mode-card-desc">日本語を見て英語をタイピング。最も基本的な練習法。</div>
+        </div>
+        <div class="mode-card" onclick="onModeSelect('dictation')">
+            <div class="mode-card-icon">🎧</div>
+            <div class="mode-card-title">ディクテーション</div>
+            <div class="mode-card-desc">英語の音声だけを聞いて書き取る。リスニング強化に。</div>
+        </div>
+        <div class="mode-card" onclick="onModeSelect('speech')">
+            <div class="mode-card-icon">🎤</div>
+            <div class="mode-card-title">発話チャレンジ</div>
+            <div class="mode-card-desc">日本語を見てマイクに向かって英語を声に出す。スピーキング強化に。</div>
+        </div>
+    </div>
+    <button class="btn btn-ghost mt-16" onclick="UI.show('scr-dashboard')">← もどる</button>
+</div>
+
+<!-- ===================================================
+     SCREEN 3: PRACTICE
+=================================================== -->
+<div id="scr-practice" class="screen">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div style="font-size:13px;color:var(--text-muted)">
+            <span id="q-mode-label">問題</span>
+            <span id="q-cur" style="font-weight:800;color:var(--primary)">1</span> /
+            <span id="q-tot" style="font-weight:800;color:var(--primary)">5</span>
+        </div>
+        <button class="quit-btn" onclick="Practice.confirmQuit()">✕ 中断</button>
+    </div>
+    <div id="quit-confirm" class="quit-confirm-box" style="display:none">
+        <div style="font-size:14px;font-weight:600">中断しますか？</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px">今日の進捗は保存されます</div>
+        <div class="btn-row mt-8">
+            <button class="btn btn-danger btn-sm" onclick="Practice.doQuit()">やめる</button>
+            <button class="btn btn-ghost btn-sm" onclick="Practice.cancelQuit()">続ける</button>
+        </div>
+    </div>
+
+    <!-- JP (type / speech) -->
+    <div id="area-jp">
+        <div style="text-align:center; margin-bottom:6px">
+            <span id="p-genre" class="genre-badge">日常</span>
+        </div>
+        <div id="p-jp" class="jp-sentence">…</div>
+    </div>
+
+    <!-- Dictation -->
+    <div id="area-dict" style="display:none">
+        <div class="dictation-display">
+            <span class="dictation-icon">🎧</span>
+            <div class="dictation-hint">英語音声を聞いて、下のボックスに書き取ってください</div>
+        </div>
+        <button class="audio-btn" onclick="Audio.play()">▶&nbsp; 音声を再生</button>
+        <button class="audio-btn audio-btn-slow" onclick="Audio.playSlow()">🐢&nbsp; ゆっくり再生</button>
+    </div>
+
+    <!-- Keyboard input (type / dictation) -->
+    <div id="area-typeinput" class="input-area">
+        <div class="input-label">英語を入力</div>
+        <textarea id="ans-input" rows="2" placeholder="ここに英語を入力…"
+            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            onkeydown="if(event.key==='Enter'&&event.shiftKey){event.preventDefault();Practice.check();}"></textarea>
+        <div class="hint">入力後「答え合わせ」ボタンを押してください</div>
+    </div>
+
+    <!-- Speech -->
+    <div id="area-speech" style="display:none">
+        <button class="mic-btn" id="mic-btn" onclick="Speech.toggle()">🎤</button>
+        <div id="speech-status" class="speech-status">ボタンを押して話してください</div>
+        <div id="speech-result" class="speech-result placeholder">認識結果がここに表示されます</div>
+    </div>
+
+    <!-- Check button -->
+    <div id="area-check">
+        <button class="btn btn-primary" id="check-btn" onclick="Practice.check()">答え合わせ →</button>
+    </div>
+
+    <!-- Manual pass (speech only) -->
+    <div id="area-manual" style="display:none; margin-top:8px">
+        <button class="btn btn-ghost btn-sm" onclick="Practice.manualPass()">👍 「言えた！」として正解にする</button>
+    </div>
+</div>
+
+<!-- ===================================================
+     SCREEN 4: RESULT
+=================================================== -->
+<div id="scr-result" class="screen">
+    <div id="r-emoji" class="result-emoji">⭕</div>
+    <div id="r-label" class="result-label correct">正解！</div>
+
+    <!-- User answer -->
+    <div class="answer-box box-user">
+        <div class="answer-label">あなたの回答</div>
+        <div id="r-user" class="answer-text" style="font-size:17px;font-weight:500;line-height:1.6"></div>
+    </div>
+
+    <!-- Correct answer (wrong / partial) -->
+    <div id="r-correct-box" class="answer-box box-correct" style="display:none">
+        <div class="answer-label" style="color:#065f46">正解</div>
+        <div id="r-correct" class="answer-text" style="font-size:17px;font-weight:500;line-height:1.6"></div>
+    </div>
+
+    <!-- Diff (partial) -->
+    <div id="r-diff-box" class="answer-box box-diff" style="display:none">
+        <div class="answer-label">正解との差分（赤＝違う・緑＝合ってる）</div>
+        <div id="r-diff" class="answer-text" style="font-size:17px;font-weight:500;line-height:1.6"></div>
+    </div>
+
+    <!-- JP translation (dictation mode) -->
+    <div id="r-jp-box" class="answer-box" style="display:none; background:#ede9ff; border:1px solid #a5b4fc">
+        <div class="answer-label" style="color:#4338ca">🇯🇵 日本語訳</div>
+        <div id="r-jp" style="font-size:17px;font-weight:600;line-height:1.6;color:var(--text)"></div>
+    </div>
+
+    <button class="play-again-btn" onclick="Audio.play()">🔊 正解の英語を聞く</button>
+
+    <!-- マイリストトグル -->
+    <div class="tag-row" id="mylist-tags" style="margin-bottom:12px">
+        <button class="tag-btn" id="tag-fav"  onclick="Mylist.toggle('favorite')">❤️ お気に入り</button>
+        <button class="tag-btn" id="tag-rev"  onclick="Mylist.toggle('reviewLater')">📌 あとで復習</button>
+        <button class="tag-btn" id="tag-weak" onclick="Mylist.toggle('weakManual')">⭐ 苦手登録</button>
+    </div>
+
+    <!-- Retry (partial) -->
+
+    <div id="r-retry" class="retry-section" style="display:none">
+        <div class="input-label">修正して再挑戦</div>
+        <textarea id="retry-input" rows="2" placeholder="もう一度入力してください…"
+            autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            onkeydown="if(event.key==='Enter'&&event.shiftKey){event.preventDefault();Practice.retry();}"></textarea>
+        <div class="btn-row mt-8">
+            <button class="btn btn-warning" onclick="Practice.retry()">再チャレンジ →</button>
+            <button class="btn btn-ghost"   onclick="Practice.next()">△ のまま次へ</button>
+        </div>
+    </div>
+
+    <!-- Next (correct / wrong) -->
+    <div id="r-next" style="display:none">
+        <button class="btn btn-primary" onclick="Practice.next()">次の問題 →</button>
+    </div>
+</div>
+
+<!-- ===================================================
+     SCREEN 5: SETTINGS
+=================================================== -->
+<div id="scr-settings" class="screen">
+    <div class="header">
+        <h1>⚙️ 設定</h1>
+        <p>学習スタイルをカスタマイズ</p>
+    </div>
+
+    <div class="card">
+        <div class="section-label">1日の問題数</div>
+        <div class="seg-control">
+            <button class="seg-btn" data-val="3"  onclick="Settings.setDailyCount(3)">3問</button>
+            <button class="seg-btn" data-val="5"  onclick="Settings.setDailyCount(5)">5問</button>
+            <button class="seg-btn" data-val="10" onclick="Settings.setDailyCount(10)">10問</button>
+            <button class="seg-btn" data-val="20" onclick="Settings.setDailyCount(20)">20問</button>
+        </div>
+        <div class="hint" style="text-align:left">変更すると今日の出題がリセットされます</div>
+    </div>
+
+    <div class="card">
+        <div class="section-label">データ確認</div>
+        <div style="font-size:14px;color:var(--text-muted);line-height:2">
+            総問題数：<strong id="settings-phrase-count" style="color:var(--text)">5</strong>問<br>
+            今日の進捗：<strong id="settings-today-prog" style="color:var(--text)">0 / 5</strong>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+        <button class="btn btn-ghost btn-sm" onclick="Settings.resetToday()">🔄 今日の出題をリセット</button>
+    </div>
+
+    <button class="btn btn-ghost mt-16" onclick="UI.show('scr-dashboard'); Dashboard.refresh()">← もどる</button>
+</div>
+
+<!-- ===================================================
+     SCREEN 6: FREE PRACTICE END
+=================================================== -->
+<div id="scr-free-end" class="screen">
+    <div class="clear-wrap">
+        <span class="clear-emoji">💪</span>
+        <div class="clear-title">フリー練習完了！</div>
+        <div class="clear-sub">お疲れさまでした。</div>
+        <div class="clear-stats">
+            <div class="clear-stat">
+                <span class="v" id="fe-correct">0</span>
+                <span class="l">✅ 正解</span>
+            </div>
+            <div class="clear-stat">
+                <span class="v" id="fe-total">0</span>
+                <span class="l">📝 出題数</span>
+            </div>
+        </div>
+        <div class="btn-row" style="max-width:320px;margin:0 auto">
+            <button class="btn btn-outline" onclick="Practice.goFreeMode()">もう一度 🔄</button>
+            <button class="btn btn-primary" onclick="UI.show('scr-dashboard'); Dashboard.refresh()">終了</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===================================================
+     SCREEN 7: ALL CLEAR
+=================================================== -->
+<div id="scr-clear" class="screen">
+    <div class="clear-wrap">
+        <span class="clear-emoji">🎉</span>
+        <div class="clear-title">今日の5問クリア！</div>
+        <div class="clear-sub" id="clear-sub">明日もまた来てね！<br>継続が力になります。</div>
+        <div class="clear-stats">
+            <div class="clear-stat">
+                <span class="v" id="cl-streak">0</span>
+                <span class="l">🔥 連続日数</span>
+            </div>
+            <div class="clear-stat">
+                <span class="v" id="cl-total">0</span>
+                <span class="l">✅ 総正解数</span>
+            </div>
+        </div>
+        <button class="btn btn-outline" onclick="Practice.goFreeMode()" style="margin-bottom:10px">
+            💪 もっと練習する（フリーモード）
+        </button>
+        <button class="btn btn-ghost" onclick="UI.show('scr-dashboard'); Dashboard.refresh()">
+            ダッシュボードへ
+        </button>
+    </div>
+</div>
+
+<!-- ===================================================
+     SCREEN 8: MYLIST
+=================================================== -->
+<div id="scr-mylist" class="screen">
+    <div class="header">
+        <h1>📚 マイリスト</h1>
+    </div>
+
+    <div class="mylist-tabs">
+        <button class="mylist-tab" data-ml="favorite"   onclick="Mylist.switchTab('favorite')">❤️ お気に入り</button>
+        <button class="mylist-tab" data-ml="reviewLater" onclick="Mylist.switchTab('reviewLater')">📌 復習</button>
+        <button class="mylist-tab" data-ml="weakManual"  onclick="Mylist.switchTab('weakManual')">⭐ 苦手</button>
+    </div>
+
+    <div class="card" id="mylist-card">
+        <div id="mylist-body"></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+        <button class="btn btn-outline" id="mylist-practice-btn" onclick="Mylist.startListPractice()" style="display:none">
+            📝 このリストを練習する
+        </button>
+        <button class="btn btn-ghost" onclick="UI.show('scr-dashboard'); Dashboard.refresh()">← もどる</button>
+    </div>
+</div>
+
+</div><!-- /.app -->
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+
+// ============================================================
+// DATA — 問題データ（allPhrases に追記するだけで増やせます）
+// ============================================================
+const allPhrases = [
+    // --- 日常英会話 (001 - 060) ---
+    { id: "p001", jp: "今向かっているところです！", en: "I'm on my way", genre: "日常" },
+    { id: "p002", jp: "お腹がペコペコです。何か食べるものを探しましょう。", en: "I'm starving. Let's look for something to eat", genre: "日常" },
+    { id: "p003", jp: "お会計をお願いできますか？", en: "Could we get the check, please", genre: "日常" },
+    { id: "p004", jp: "店内で食べますか、それともお持ち帰りですか？", en: "For here or to go", genre: "日常" },
+    { id: "p005", jp: "コーヒーをいただけますか？", en: "Can I get a coffee", genre: "日常" },
+    { id: "p006", jp: "最近、仕事がとても忙しいです。", en: "I've been very busy with work lately", genre: "日常" },
+    { id: "p007", jp: "少し考えてから、後ほど折り返しお電話します。", en: "I'll think about it and call you back later", genre: "日常" },
+    { id: "p008", jp: "〜はどこですか？（場所を聞くとき）", en: "Where can I find", genre: "日常" },
+    { id: "p009", jp: "今ちょうど出かけるところです。", en: "I'm about to leave", genre: "日常" },
+    { id: "p010", jp: "袋を1枚いただけますか？", en: "Can I get a bag, please", genre: "日常" },
+    { id: "p011", jp: "ちょっと手伝ってもらえますか？", en: "Could you help me for a second", genre: "日常" },
+    { id: "p012", jp: "お手数をおかけして申し訳ありません。", en: "I'm sorry to trouble you", genre: "日常" },
+    { id: "p013", jp: "本当にありがとうございます。助かりました。", en: "Thank you so much. That really helps", genre: "日常" },
+    { id: "p014", jp: "はじめまして、お会いできて嬉しいです。", en: "Nice to meet you. It's a pleasure to meet you", genre: "日常" },
+    { id: "p015", jp: "お元気ですか？ 最近どうですか？", en: "How are you doing? How's it going", genre: "日常" },
+    { id: "p016", jp: "相変わらずです。（ぼちぼちです）", en: "Same as usual", genre: "日常" },
+    { id: "p017", jp: "今日はもう寝るところです。おやすみなさい。", en: "I'm about to go to sleep. Good night", genre: "日常" },
+    { id: "p018", jp: "体調が良くないので、今日は家で休みます。", en: "I don't feel well, so I'm going to rest at home today", genre: "日常" },
+    { id: "p019", jp: "今日は天気がとてもいいですね。", en: "The weather is really nice today", genre: "日常" },
+    { id: "p020", jp: "雨が降りそうなので、傘を持っていったほうがいいですよ。", en: "It looks like it's going to rain, so you should bring an umbrella", genre: "日常" },
+    { id: "p021", jp: "（相手の言ったことに）それはいいですね！", en: "That sounds great", genre: "日常" },
+    { id: "p022", jp: "すみません、もう一度言っていただけますか？", en: "Could you say that again, please", genre: "日常" },
+    { id: "p023", jp: "英語を勉強中なので、もう少しゆっくり話してください。", en: "I'm learning English, so please speak a little slower", genre: "日常" },
+    { id: "p024", jp: "〜って英語でなんて言うんですか？", en: "How do you say this in English", genre: "日常" },
+    { id: "p025", jp: "なるほど、意味が分かりました。", en: "I see. I understand what you mean", genre: "日常" },
+    { id: "p026", jp: "ただいま！今帰りました。", en: "I'm back! I just got home", genre: "日常" },
+    { id: "p027", jp: "行ってきます！また後でね。", en: "I'm leaving! See you later", genre: "日常" },
+    { id: "p028", jp: "気をつけてね！", en: "Take care", genre: "日常" },
+    { id: "p029", jp: "何かおすすめのレストランはありますか？", en: "Do you have any recommended restaurants", genre: "日常" },
+    { id: "p030", jp: "クレジットカードは使えますか？", en: "Do you accept credit cards", genre: "日常" },
+    { id: "p031", jp: "これを見せてもらえますか？", en: "Could I take a look at this", genre: "日常" },
+    { id: "p032", jp: "ただ見ているだけです。（お店での接客に対して）", en: "I'm just looking, thank you", genre: "日常" },
+    { id: "p033", jp: "これをいただきます。（買い物で決めたとき）", en: "I'll take this one", genre: "日常" },
+    { id: "p034", jp: "領収書をいただけますか？", en: "Could I have a receipt, please", genre: "日常" },
+    { id: "p035", jp: "大体どのくらい時間がかかりますか？", en: "About how long will it take", genre: "日常" },
+    { id: "p036", jp: "渋滞のせいで少し遅れます。", en: "I'll be a little late because of heavy traffic", genre: "日常" },
+    { id: "p037", jp: "ここに車（またはバイク）を止めてもいいですか？", en: "Is it okay to park here", genre: "日常" },
+    { id: "p038", jp: "ガソリンスタンドは近くにありますか？", en: "Is there a gas station nearby", genre: "日常" },
+    { id: "p039", jp: "お腹がいっぱいです。ごちそうさまでした。", en: "I'm full. Thank you for the meal", genre: "日常" },
+    { id: "p040", jp: "喉が渇きました。何か飲み物が欲しいです。", en: "I'm thirsty. I want something to drink", genre: "日常" },
+    { id: "p041", jp: "近くにコンビニはありますか？", en: "Is there a convenience store around here", genre: "日常" },
+    { id: "p042", jp: "しばらくお待ちください。", en: "Please wait for a moment", genre: "日常" },
+    { id: "p043", jp: "全然気にしないでください！（大丈夫ですよ）", en: "Don't worry about it at all", genre: "日常" },
+    { id: "p044", jp: "何が起きたのですか？", en: "What happened", genre: "日常" },
+    { id: "p045", jp: "全く知りませんでした。", en: "I had no idea about that", genre: "日常" },
+    { id: "p046", jp: "おそらくそうだと思います。", en: "I think so, probably", genre: "日常" },
+    { id: "p047", jp: "そうは思いません。", en: "I don't think so", genre: "日常" },
+    { id: "p048", jp: "確かではありませんが、確認してみます。", en: "I'm not sure, but I will check", genre: "日常" },
+    { id: "p049", jp: "もちろん、喜んで！", en: "Of course, with pleasure", genre: "日常" },
+    { id: "p050", jp: "今日はとても楽しかったです！", en: "I had a great time today", genre: "日常" },
+    { id: "p051", jp: "週末は何をする予定ですか？", en: "What are you planning to do this weekend", genre: "日常" },
+    { id: "p052", jp: "最近温泉に行くのが好きです。", en: "I like going to hot springs lately", genre: "日常" },
+    { id: "p053", jp: "美味しいラーメン屋を探しています。", en: "I'm looking for a good ramen restaurant", genre: "日常" },
+    { id: "p054", jp: "明日のスケジュールを確認させてください。", en: "Let me check tomorrow's schedule", genre: "日常" },
+    { id: "p055", jp: "準備はできましたか？", en: "Are you ready", genre: "日常" },
+    { id: "p056", jp: "いつでも準備万端です！", en: "I'm ready anytime", genre: "日常" },
+    { id: "p057", jp: "それは私にとって非常に重要です。", en: "That is very important to me", genre: "日常" },
+    { id: "p058", jp: "無理をしないで、ゆっくり進めてください。", en: "Don't push yourself too hard, just take your time", genre: "日常" },
+    { id: "p059", jp: "素晴らしい！よくやったね！", en: "Great job! Well done", genre: "日常" },
+    { id: "p060", jp: "また明日お会いしましょう。", en: "See you tomorrow", genre: "日常" },
+
+    // --- AI・IT活用 (061 - 080) ---
+    { id: "p061", jp: "その指示に基づいて画像を生成してください。", en: "Please generate an image based on the instructions", genre: "AI" },
+    { id: "p062", jp: "このエラーメッセージの意味を日本語で説明して。", en: "Explain the meaning of this error message in Japanese", genre: "AI" },
+    { id: "p063", jp: "このコードを簡潔にリファクタリングしてください。", en: "Please refactor this code to make it simpler", genre: "AI" },
+    { id: "p064", jp: "最新のAIツールについての情報を集めています。", en: "I'm collecting information about the latest AI tools", genre: "AI" },
+    { id: "p065", jp: "このファイルを自動で同期するバッチファイルを作りたい。", en: "I want to create a batch file to synchronize this file automatically", genre: "AI" },
+    { id: "p066", jp: "このテキストを英語に翻訳し、自然な表現に直して。", en: "Translate this text into English and make it sound natural", genre: "AI" },
+    { id: "p067", jp: "GitHubに最新のコードをプッシュしました。", en: "I pushed the latest code to GitHub", genre: "AI" },
+    { id: "p068", jp: "この設定をデフォルトに変更してください。", en: "Please change this setting to default", genre: "AI" },
+    { id: "p069", jp: "データをローカルストレージに保存する仕組みが必要です。", en: "We need a system to save data in local storage", genre: "AI" },
+    { id: "p070", jp: "ステップバイステップで詳しく解説してください。", en: "Please explain in detail step by step", genre: "AI" },
+    { id: "p071", jp: "このデータをスプレッドシートにエクスポートできますか？", en: "Can I export this data to a spreadsheet", genre: "AI" },
+    { id: "p072", jp: "パスワードをリセットするリンクを送ってください。", en: "Please send me a link to reset my password", genre: "AI" },
+    { id: "p073", jp: "WordPressのプラグインを最新版に更新してください。", en: "Please update the WordPress plugin to the latest version", genre: "AI" },
+    { id: "p074", jp: "サーバーの接続設定を確認してください。", en: "Please check the server connection settings", genre: "AI" },
+    { id: "p075", jp: "このタスクを自動化する方法を探しています。", en: "I'm looking for a way to automate this task", genre: "AI" },
+    { id: "p076", jp: "プロンプトを少し修正して、もう一度試してみます。", en: "I'll modify the prompt slightly and try again", genre: "AI" },
+    { id: "p077", jp: "最新の技術動向を追うのは面白いです。", en: "It's interesting to follow the latest tech trends", genre: "AI" },
+    { id: "p078", jp: "ウェアラブルデバイスの調子が良くないです。", en: "My wearable device is not working well", genre: "AI" },
+    { id: "p079", jp: "ソースコードをここに貼り付けてください。", en: "Please paste the source code here", genre: "AI" },
+    { id: "p080", jp: "バグを発見したので、すぐに修正します。", en: "I found a bug, so I will fix it right away", genre: "AI" },
+
+    // --- FX・トレード (081 - 100) ---
+    { id: "p081", jp: "チャートパターンに基づくと、これは買いのシグナルです。", en: "Based on the chart pattern, this is a buy signal", genre: "FX" },
+    { id: "p082", jp: "現在のトレンドは上昇ですか、それとも下降ですか？", en: "Is the current trend bullish or bearish", genre: "FX" },
+    { id: "p083", jp: "サポートラインの近くでロングポジションを持ちました。", en: "I took a long position near the support line", genre: "FX" },
+    { id: "p084", jp: "レジスタンスラインをブレイクアウトしました。", en: "It broke out above the resistance line", genre: "FX" },
+    { id: "p085", jp: "損切り（ストップロス）をここに設定します。", en: "I will set my stop loss here", genre: "FX" },
+    { id: "p086", jp: "利益確定（テイクプロフィット）のターゲットはどこですか？", en: "Where is the target for take profit", genre: "FX" },
+    { id: "p087", jp: "ボラティリティが非常に高くなっています。", en: "The volatility is becoming very high", genre: "FX" },
+    { id: "p088", jp: "トレードにおいて資金管理は最も重要です。", en: "Risk management is the most important thing in trading", genre: "FX" },
+    { id: "p089", jp: "MT5のインジケーターが正しく表示されません。", en: "The MT5 indicator is not displaying correctly", genre: "FX" },
+    { id: "p090", jp: "今日の経済指標の発表スケジュールを確認してください。", en: "Please check the schedule for today's economic indicators", genre: "FX" },
+    { id: "p091", jp: "レンジ相場なので、今はエントリーを控えます。", en: "It's a ranging market, so I'll avoid entering a trade now", genre: "FX" },
+    { id: "p092", jp: "ドル円のボラティリティをチェックしています。", en: "I'm checking the volatility of USD JPY", genre: "FX" },
+    { id: "p093", jp: "これは典型的なだまし（フェイクアウト）でした。", en: "This was a typical fakeout", genre: "FX" },
+    { id: "p094", jp: "新しいライブ口座を開設しました。", en: "I opened a new live account", genre: "FX" },
+    { id: "p095", jp: "トレード履歴をエクスポートして分析します。", en: "I will export and analyze my trading history", genre: "FX" },
+    { id: "p096", jp: "時間足のチャートを確認させてください。", en: "Let me check the hourly chart", genre: "FX" },
+    { id: "p097", jp: "資金を失うリスクを最小限に抑えるべきです。", en: "We should minimize the risk of losing capital", genre: "FX" },
+    { id: "p098", jp: "市場のセンチメントを分析しています。", en: "I'm analyzing the market sentiment", genre: "FX" },
+    { id: "p099", jp: "このスプレッドは広すぎます。", en: "This spread is too wide", genre: "FX" },
+    { id: "p100", jp: "今日のトレードはこれで終了します。", en: "I'll finish my trading for today", genre: "FX" }
+];
+
+// ============================================================
+// STORAGE
+// ============================================================
+const SK = {
+    date:       'eikaigo_date',
+    ids:        'eikaigo_todayIds',
+    idx:        'eikaigo_todayIdx',
+    clear:      'eikaigo_todayClear',
+    stats:      'eikaigo_phrases',       // { p001:{wrongCount:0}, … }
+    streak:     'eikaigo_streak',
+    lclear:     'eikaigo_lastClear',
+    total:      'eikaigo_totalSolved',
+    dailyCount: 'eikaigo_daily_count',
+};
+
+const Store = {
+    phraseStats: {},
+    streak: 0,
+    lastClear: '',
+    totalSolved: 0,
+    dailyCount: 5,
+
+    load() {
+        try { this.phraseStats = JSON.parse(localStorage.getItem(SK.stats) || '{}'); }
+        catch { this.phraseStats = {}; }
+        this.streak      = +( localStorage.getItem(SK.streak)      || 0 );
+        this.totalSolved = +( localStorage.getItem(SK.total)       || 0 );
+        this.lastClear   =    localStorage.getItem(SK.lclear)      || '';
+        this.dailyCount  = +( localStorage.getItem(SK.dailyCount)  || 5 );
+        allPhrases.forEach(p => {
+            if (!this.phraseStats[p.id]) this.phraseStats[p.id] = { wrongCount: 0 };
+            // マイリスト項目を補完（既存データ壊さない）
+            const s = this.phraseStats[p.id];
+            if (s.favorite === undefined) s.favorite = false;
+            if (s.reviewLater === undefined) s.reviewLater = false;
+            if (s.weakManual === undefined) s.weakManual = false;
+            if (s.manualCorrectCount === undefined) s.manualCorrectCount = 0;
+        });
+    },
+
+    save() {
+        localStorage.setItem(SK.stats,       JSON.stringify(this.phraseStats));
+        localStorage.setItem(SK.streak,      this.streak);
+        localStorage.setItem(SK.total,       this.totalSolved);
+        localStorage.setItem(SK.lclear,      this.lastClear);
+        localStorage.setItem(SK.dailyCount,  this.dailyCount);
+    },
+
+    wrongCount(id) { return this.phraseStats[id]?.wrongCount || 0; },
+    addWrong(id)   { this.phraseStats[id].wrongCount++; this.save(); },
+    addSolved()    { this.totalSolved++;                this.save(); },
+};
+
+// ============================================================
+// TODAY'S QUESTION SELECTION (苦手優先)
+// ============================================================
+const TodayQ = {
+    ids: [],
+    idx: 0,
+
+    todayStr() { return new Date().toISOString().slice(0, 10); },
+
+    isClear() { return localStorage.getItem(SK.clear) === 'true'; },
+
+    init() {
+        const t = this.todayStr();
+        const storedDate = localStorage.getItem(SK.date);
+        const storedIds  = localStorage.getItem(SK.ids);
+
+        if (storedDate === t && storedIds) {
+            this.ids = JSON.parse(storedIds);
+            this.idx = +( localStorage.getItem(SK.idx) || 0 );
+            return;
+        }
+
+        // New day
+        localStorage.setItem(SK.date, t);
+        localStorage.removeItem(SK.clear);
+        localStorage.setItem(SK.idx, '0');
+
+        const shuffle = arr => [...arr].sort(() => Math.random() - .5);
+        const TOTAL = Math.min(Store.dailyCount, allPhrases.length);
+        const weak   = allPhrases.filter(p => Store.wrongCount(p.id) > 0);
+        const normal = allPhrases.filter(p => Store.wrongCount(p.id) === 0);
+
+        const WEAK_N   = Math.min(2, weak.length);
+        const NORMAL_N = TOTAL - WEAK_N;
+
+        let picked = [
+            ...shuffle(weak).slice(0, WEAK_N),
+            ...shuffle(normal).slice(0, NORMAL_N),
+        ];
+
+        // top-up if not enough
+        if (picked.length < TOTAL) {
+            const extra = allPhrases.filter(p => !picked.find(q => q.id === p.id));
+            picked.push(...shuffle(extra).slice(0, TOTAL - picked.length));
+        }
+
+        this.ids = shuffle(picked).map(p => p.id);
+        this.idx = 0;
+        localStorage.setItem(SK.ids, JSON.stringify(this.ids));
+    },
+
+    current() { return allPhrases.find(p => p.id === this.ids[this.idx]); },
+
+    advance() {
+        this.idx++;
+        localStorage.setItem(SK.idx, this.idx);
+    },
+
+    done() { return this.idx >= this.ids.length; },
+};
+
+// ============================================================
+// JUDGE — Levenshtein + 類似度
+// ============================================================
+const Judge = {
+    normalize(s) {
+        return s.toLowerCase().trim()
+            .replace(/’/g, "'")   // curly apostrophe
+            .replace(/[.,!?;:]+$/, '');
+    },
+
+    levenshtein(a, b) {
+        const m = a.length, n = b.length;
+        const dp = Array.from({length: m + 1}, (_, i) =>
+            Array.from({length: n + 1}, (_, j) => i === 0 ? j : j === 0 ? i : 0)
+        );
+        for (let i = 1; i <= m; i++)
+            for (let j = 1; j <= n; j++)
+                dp[i][j] = a[i-1] === b[j-1]
+                    ? dp[i-1][j-1]
+                    : 1 + Math.min(dp[i-1][j-1], dp[i-1][j], dp[i][j-1]);
+        return dp[m][n];
+    },
+
+    judge(input, correct) {
+        const a = this.normalize(input);
+        const b = this.normalize(correct);
+        if (a === b) return 'correct';
+        const maxLen = Math.max(a.length, b.length);
+        if (maxLen === 0) return 'correct';
+        const sim = 1 - this.levenshtein(a, b) / maxLen;
+        if (sim >= 0.90) return 'correct';
+        if (sim >= 0.65) return 'partial';
+        return 'wrong';
+    },
+
+    // Word-level diff → HTML
+    diffHTML(input, correct) {
+        const inputWords = this.normalize(input).split(/\s+/);
+        return correct.split(/\s+/).map(word => {
+            const hit = inputWords.some(w => w === this.normalize(word));
+            return hit
+                ? `<span class="dw-ok">${word}</span>`
+                : `<span class="dw-bad">${word}</span>`;
+        }).join(' ');
+    },
+};
+
+// ============================================================
+// AUDIO
+// ============================================================
+const Audio = {
+    play()     { this._play(0.88); },
+    playSlow() { this._play(0.55); },
+    _play(rate) {
+        if (!window.speechSynthesis) return;
+        const p = Practice._currentPhrase;
+        if (!p) return;
+        speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(p.en);
+        utt.lang = 'en-US';
+        utt.rate = rate;
+        speechSynthesis.speak(utt);
+    },
+};
+
+// ============================================================
+// SPEECH RECOGNITION
+// ============================================================
+const Speech = {
+    rec: null,
+    listening: false,
+    text: '',
+
+    supported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); },
+
+    toggle() { this.listening ? this.stop() : this.start(); },
+
+    start() {
+        if (!this.supported()) return;
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        this.rec = new SR();
+        this.rec.lang = 'en-US';
+        this.rec.continuous = false;
+        this.rec.interimResults = true;
+
+        this.rec.onstart = () => {
+            this.listening = true;
+            const btn = document.getElementById('mic-btn');
+            btn.classList.add('listening');
+            btn.textContent = '🔴';
+            document.getElementById('speech-status').textContent = '聞き取り中… 話してください';
+            document.getElementById('speech-result').classList.remove('placeholder');
+            document.getElementById('speech-result').textContent = '…';
+        };
+
+        this.rec.onresult = (e) => {
+            let final = '', interim = '';
+            for (let i = e.resultIndex; i < e.results.length; i++) {
+                if (e.results[i].isFinal) final  += e.results[i][0].transcript;
+                else                       interim += e.results[i][0].transcript;
+            }
+            this.text = (final || interim).trim();
+            document.getElementById('speech-result').textContent = this.text || '…';
+        };
+
+        this.rec.onend = () => {
+            this.listening = false;
+            const btn = document.getElementById('mic-btn');
+            btn.classList.remove('listening');
+            btn.textContent = '🎤';
+            document.getElementById('speech-status').textContent = '認識完了。「判定する」を押してください。';
+        };
+
+        this.rec.onerror = (e) => {
+            this.listening = false;
+            document.getElementById('mic-btn').classList.remove('listening');
+            document.getElementById('mic-btn').textContent = '🎤';
+            document.getElementById('speech-status').textContent = `エラー: ${e.error} — もう一度お試しください`;
+        };
+
+        this.rec.start();
+    },
+
+    stop() { if (this.rec) this.rec.stop(); },
+    reset() { this.text = ''; this.listening = false; },
+};
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+const UI = {
+    show(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    },
+
+    goModeSelect() {
+        if (TodayQ.isClear()) { Practice.showClear(); return; }
+        this.show('scr-mode');
+    },
+
+    _toastTimer: null,
+    toast(msg, duration = 2800) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+    },
+};
+
+// ============================================================
+// SETTINGS
+// ============================================================
+const Settings = {
+    open() {
+        document.getElementById('settings-phrase-count').textContent = allPhrases.length;
+        const done  = TodayQ.idx;
+        const total = TodayQ.ids.length || Store.dailyCount;
+        document.getElementById('settings-today-prog').textContent = `${done} / ${total}`;
+        this._updateSegUI();
+        UI.show('scr-settings');
+    },
+
+    _updateSegUI() {
+        document.querySelectorAll('.seg-btn').forEach(btn => {
+            btn.classList.toggle('active', +btn.dataset.val === Store.dailyCount);
+        });
+    },
+
+    setDailyCount(n) {
+        if (n === Store.dailyCount) return;
+        Store.dailyCount = n;
+        Store.save();
+        this._resetToday();
+        this._updateSegUI();
+        document.getElementById('settings-today-prog').textContent = `0 / ${n}`;
+        UI.toast(`1日${n}問に変更しました`);
+    },
+
+    resetToday() {
+        this._resetToday();
+        UI.toast('今日の出題をリセットしました');
+        document.getElementById('settings-today-prog').textContent = `0 / ${Store.dailyCount}`;
+    },
+
+    _resetToday() {
+        localStorage.removeItem(SK.date);
+        localStorage.removeItem(SK.ids);
+        localStorage.removeItem(SK.clear);
+        localStorage.setItem(SK.idx, '0');
+        TodayQ.init();
+        Dashboard.refresh();
+    },
+};
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+const Dashboard = {
+    refresh() {
+        document.getElementById('s-streak').textContent  = Store.streak;
+        document.getElementById('s-total').textContent   = Store.totalSolved;
+        document.getElementById('s-count').textContent   = allPhrases.length;
+
+        const done  = TodayQ.idx;
+        const total = TodayQ.ids.length || 5;
+        document.getElementById('prog-text').textContent     = `${done} / ${total}`;
+        document.getElementById('prog-fill').style.width     = `${done / total * 100}%`;
+
+        const weak = allPhrases
+            .filter(p => Store.wrongCount(p.id) > 0)
+            .sort((a, b) => Store.wrongCount(b.id) - Store.wrongCount(a.id))
+            .slice(0, 3);
+
+        const el = document.getElementById('weakness-list');
+        el.innerHTML = weak.length === 0
+            ? '<div class="no-weakness">苦手問題なし 🎉</div>'
+            : weak.map(p => `
+                <div class="weakness-item">
+                    <span class="weak-badge">❌×${Store.wrongCount(p.id)}</span>
+                    <span>${p.jp}</span>
+                </div>`).join('');
+    },
+};
+
+// ============================================================
+// PRACTICE
+// ============================================================
+const Practice = {
+    mode: 'type',
+    // フリーモード
+    _free: false,
+    _freeIds: [],
+    _freeIdx: 0,
+    _freeCorrect: 0,
+    _freeTotal: 0,
+    _pendingFree: false,
+    // 現在の問題
+    _currentPhrase: null,
+    // リキュー（間違い再挑戦）
+    _requeueList: [],   // [{ phraseId }]
+    _requeueIdx: 0,
+    _inRequeue: false,
+
+    start(mode) {
+        this.mode = mode;
+        this._free      = false;
+        this._inRequeue = false;
+        this._requeueList = [];
+        this._requeueIdx  = 0;
+        Speech.reset();
+        this.showQuestion();
+    },
+
+    startFree(mode) {
+        this.mode = mode;
+        this._free        = true;
+        this._freeCorrect = 0;
+        this._freeTotal   = 0;
+        this._freeIdx     = 0;
+        this._inRequeue   = false;
+        this._requeueList = [];
+        this._requeueIdx  = 0;
+        const count   = Math.min(Store.dailyCount, allPhrases.length);
+        const shuffle = arr => [...arr].sort(() => Math.random() - .5);
+        this._freeIds = shuffle(allPhrases).slice(0, count).map(p => p.id);
+        Speech.reset();
+        this.showQuestion();
+    },
+
+    // ---- 中断 ----
+    confirmQuit() {
+        const el = document.getElementById('quit-confirm');
+        el.style.display = el.style.display === 'none' ? '' : 'none';
+    },
+    doQuit() {
+        document.getElementById('quit-confirm').style.display = 'none';
+        speechSynthesis.cancel();
+        if (this._free) { this._showFreeEnd(); }
+        else             { UI.show('scr-dashboard'); Dashboard.refresh(); }
+    },
+    cancelQuit() {
+        document.getElementById('quit-confirm').style.display = 'none';
+    },
+
+    goFreeMode() {
+        this._pendingFree = true;
+        const modeHead = document.querySelector('#scr-mode .header h1');
+        if (modeHead) modeHead.textContent = '💪 フリー練習';
+        UI.show('scr-mode');
+    },
+
+    showQuestion() {
+        document.getElementById('quit-confirm').style.display = 'none';
+
+        let phraseId, curNum, total;
+
+        // マイリスト練習モード
+        if (this._listMode) {
+            if (this._listIdx >= this._listIds.length) {
+                // リスト練習完了 → クリア画面
+                document.getElementById('cl-streak').textContent = Store.streak;
+                document.getElementById('cl-total').textContent  = Store.totalSolved;
+                document.getElementById('clear-sub').innerHTML   = `📚 マイリスト練習お疲れさまでした！<br>${this._listCorrect}/${this._listTotal} 正解`;
+                UI.show('scr-clear');
+                return;
+            }
+            phraseId = this._listIds[this._listIdx];
+            curNum   = this._listIdx + 1;
+            total    = this._listIds.length;
+            document.getElementById('q-mode-label').className = '';
+            document.getElementById('q-mode-label').textContent = '📚 リスト';
+        } else if (this._inRequeue) {
+
+            phraseId = this._requeueList[this._requeueIdx].phraseId;
+            curNum   = this._requeueIdx + 1;
+            total    = this._requeueList.length;
+            document.getElementById('q-mode-label').className = 'requeue-label';
+            document.getElementById('q-mode-label').textContent = '🔁 復習';
+        } else if (this._free) {
+            if (this._freeIdx >= this._freeIds.length) { this._showFreeEnd(); return; }
+            phraseId = this._freeIds[this._freeIdx];
+            curNum   = this._freeIdx + 1;
+            total    = this._freeIds.length;
+            document.getElementById('q-mode-label').className = '';
+            document.getElementById('q-mode-label').textContent = '問題';
+        } else {
+            if (TodayQ.done()) { this.onAllClear(); return; }
+            phraseId = TodayQ.ids[TodayQ.idx];
+            curNum   = TodayQ.idx + 1;
+            total    = TodayQ.ids.length;
+            document.getElementById('q-mode-label').className = '';
+            document.getElementById('q-mode-label').textContent = '問題';
+        }
+
+        const p = allPhrases.find(ph => ph.id === phraseId);
+        this._currentPhrase = p;
+        document.getElementById('q-cur').textContent = curNum;
+        document.getElementById('q-tot').textContent = total;
+
+        // Reset inputs
+        document.getElementById('ans-input').value = '';
+        const sr = document.getElementById('speech-result');
+        sr.textContent = '認識結果がここに表示されます';
+        sr.classList.add('placeholder');
+        document.getElementById('speech-status').textContent = 'ボタンを押して話してください';
+        Speech.reset();
+
+        const $ = id => document.getElementById(id);
+
+        if (this.mode === 'type') {
+            $('area-jp').style.display        = '';
+            $('area-dict').style.display      = 'none';
+            $('area-typeinput').style.display = '';
+            $('area-speech').style.display    = 'none';
+            $('area-manual').style.display    = 'none';
+            $('check-btn').textContent        = '答え合わせ →';
+            $('p-genre').textContent          = p.genre;
+            $('p-jp').textContent             = p.jp;
+
+        } else if (this.mode === 'dictation') {
+            $('area-jp').style.display        = 'none';
+            $('area-dict').style.display      = '';
+            $('area-typeinput').style.display = '';
+            $('area-speech').style.display    = 'none';
+            $('area-manual').style.display    = 'none';
+            $('check-btn').textContent        = '答え合わせ →';
+            setTimeout(() => Audio.play(), 600);
+
+        } else { // speech
+            $('area-jp').style.display        = '';
+            $('area-dict').style.display      = 'none';
+            $('area-typeinput').style.display = 'none';
+            $('area-speech').style.display    = '';
+            $('area-manual').style.display    = '';
+            $('check-btn').textContent        = '判定する →';
+            $('p-genre').textContent          = p.genre;
+            $('p-jp').textContent             = p.jp;
+
+            const micBtn = $('mic-btn');
+            if (!Speech.supported()) {
+                micBtn.disabled = true;
+                $('speech-status').textContent = '⚠️ このブラウザは音声認識に非対応です。手動合格ボタンをご利用ください。';
+            } else {
+                micBtn.disabled = false;
+            }
+        }
+
+        UI.show('scr-practice');
+    },
+
+    check() {
+        let input = '';
+        if (this.mode === 'speech') {
+            input = Speech.text;
+            if (!input) { UI.toast('先にマイクボタンを押して話してください 🎤'); return; }
+        } else {
+            input = document.getElementById('ans-input').value.trim();
+            if (!input) { document.getElementById('ans-input').focus(); return; }
+        }
+        this.showResult(input, false);
+    },
+
+    manualPass() {
+        this.showResult(Speech.text || '（手動合格）', true);
+    },
+
+    // マイリスト練習用
+    _listMode: false,
+    _listType: null,
+    _listIds: [],
+    _listIdx: 0,
+    _listCorrect: 0,
+    _listTotal: 0,
+    _pendingList: false,
+
+    startList(mode) {
+        this.mode = mode;
+        this._listCorrect = 0;
+        this._listTotal   = 0;
+        this._listIdx     = 0;
+        this._free        = false;
+        this._inRequeue   = false;
+        this._requeueList = [];
+        this._requeueIdx  = 0;
+        Speech.reset();
+        this.showQuestion();
+    },
+
+    showResult(input, isManual) {
+        const p       = this._currentPhrase;
+        const verdict = isManual ? 'correct' : Judge.judge(input, p.en);
+
+        if (verdict === 'correct') {
+            Store.addSolved();
+            if (this._free) this._freeCorrect++;
+            // マイリスト練習時の自動解除
+            if (this._listMode) {
+                this._listCorrect++;
+                const s = Store.phraseStats[p.id];
+                if (s) {
+                    // あとで復習 → 正解で解除
+                    if (this._listType === 'reviewLater') {
+                        s.reviewLater = false;
+                    }
+                    // 苦手登録 → 正解カウントアップ、3回以上で解除
+                    if (this._listType === 'weakManual') {
+                        s.manualCorrectCount++;
+                        if (s.manualCorrectCount >= 3) {
+                            s.weakManual = false;
+                            s.manualCorrectCount = 0;
+                        }
+                        Store.save();
+                    }
+                }
+            }
+        } else if (verdict === 'wrong') {
+            if (!this._inRequeue) {
+                Store.addWrong(p.id);
+                this._requeueList.push({ phraseId: p.id });
+            }
+            // マイリスト練習の苦手登録 → 間違えたらカウントリセット
+            if (this._listMode && this._listType === 'weakManual') {
+                const s = Store.phraseStats[p.id];
+                if (s) s.manualCorrectCount = 0;
+                Store.save();
+            }
+        }
+        if (this._free) this._freeTotal++;
+        if (this._listMode) this._listTotal++;
+
+        // partial → no wrongCount change
+
+        const $ = id => document.getElementById(id);
+
+        $('r-emoji').textContent = verdict === 'correct' ? '⭕' : verdict === 'partial' ? '△' : '❌';
+
+        const lbl = $('r-label');
+        lbl.textContent = verdict === 'correct'
+            ? (isManual ? '手動合格！ 👍' : '正解！')
+            : verdict === 'partial' ? '惜しい！ △'
+            : '不正解 ❌';
+        lbl.className = `result-label ${verdict === 'correct' ? 'correct' : verdict === 'partial' ? 'partial' : 'wrong'}`;
+
+        $('r-user').textContent = input || '（なし）';
+
+        if (verdict !== 'correct') {
+            $('r-correct-box').style.display = '';
+            $('r-correct').textContent       = p.en;
+        } else {
+            $('r-correct-box').style.display = 'none';
+        }
+
+        if (verdict === 'partial') {
+            $('r-diff-box').style.display = '';
+            $('r-diff').innerHTML         = Judge.diffHTML(input, p.en);
+            $('r-retry').style.display    = '';
+            $('retry-input').value        = input;
+            $('r-next').style.display     = 'none';
+        } else {
+            $('r-diff-box').style.display = 'none';
+            $('r-retry').style.display    = 'none';
+            $('r-next').style.display     = '';
+        }
+
+        // ディクテーション → 日本語訳を表示
+        if (this.mode === 'dictation') {
+            $('r-jp-box').style.display = '';
+            $('r-jp').textContent       = p.jp;
+        } else {
+            $('r-jp-box').style.display = 'none';
+        }
+
+        // 結果画面にマイリストタグ状態を反映
+        Mylist.updateTagButtons();
+
+        UI.show('scr-result');
+    },
+
+    retry() {
+
+        const input = document.getElementById('retry-input').value.trim();
+        if (!input) return;
+        const p = this._currentPhrase;
+        const verdict = Judge.judge(input, p.en);
+        const $ = id => document.getElementById(id);
+
+        if (verdict === 'correct') {
+            Store.addSolved();
+            $('r-emoji').textContent      = '⭕';
+            $('r-label').textContent      = '正解！（再挑戦）';
+            $('r-label').className        = 'result-label correct';
+            $('r-user').textContent       = input;
+            $('r-correct-box').style.display = 'none';
+            $('r-diff-box').style.display    = 'none';
+            $('r-retry').style.display       = 'none';
+            $('r-next').style.display        = '';
+
+        } else if (verdict === 'partial') {
+            $('r-user').textContent   = input;
+            $('r-diff').innerHTML     = Judge.diffHTML(input, p.en);
+            $('retry-input').value    = input;
+
+        } else {
+            Store.addWrong(p.id);
+            $('r-emoji').textContent         = '❌';
+            $('r-label').textContent         = '不正解';
+            $('r-label').className           = 'result-label wrong';
+            $('r-user').textContent          = input;
+            $('r-correct-box').style.display = '';
+            $('r-correct').textContent       = p.en;
+            $('r-diff-box').style.display    = 'none';
+            $('r-retry').style.display       = 'none';
+            $('r-next').style.display        = '';
+        }
+    },
+
+    next() {
+        if (this._listMode) {
+            this._listIdx++;
+            if (this._listIdx >= this._listIds.length) {
+                this._listMode = false;
+                speechSynthesis.cancel();
+                UI.show('scr-dashboard');
+                Dashboard.refresh();
+                return;
+            }
+            Speech.reset();
+            this.showQuestion();
+            return;
+        }
+        if (this._inRequeue) {
+            this._requeueIdx++;
+            if (this._requeueIdx >= this._requeueList.length) {
+                this._finishSession(); return;
+            }
+        } else if (this._free) {
+
+            this._freeIdx++;
+            if (this._freeIdx >= this._freeIds.length) {
+                if (this._requeueList.length > 0) {
+                    this._inRequeue = true; this._requeueIdx = 0;
+                } else { this._showFreeEnd(); return; }
+            }
+        } else {
+            TodayQ.advance();
+            if (TodayQ.done()) {
+                if (this._requeueList.length > 0) {
+                    this._inRequeue = true; this._requeueIdx = 0;
+                } else { this.onAllClear(); return; }
+            }
+        }
+        Speech.reset();
+        this.showQuestion();
+    },
+
+    _finishSession() {
+        if (this._free) this._showFreeEnd();
+        else            this.onAllClear();
+    },
+
+    _showFreeEnd() {
+        document.getElementById('fe-correct').textContent = this._freeCorrect;
+        document.getElementById('fe-total').textContent   = this._freeTotal;
+        UI.show('scr-free-end');
+    },
+
+    onAllClear() {
+        localStorage.setItem(SK.clear, 'true');
+        const t   = TodayQ.todayStr();
+        const yst = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
+        if (Store.lastClear === yst) {
+            Store.streak++;
+        } else if (Store.lastClear !== t) {
+            Store.streak = 1;
+        }
+        Store.lastClear = t;
+        Store.save();
+
+        this.showClear();
+    },
+
+    showClear() {
+        document.getElementById('cl-streak').textContent = Store.streak;
+        document.getElementById('cl-total').textContent  = Store.totalSolved;
+        document.getElementById('clear-sub').innerHTML   = Store.streak >= 3
+            ? `${Store.streak}日連続達成！その調子！🔥<br>明日もまた来てね！`
+            : `明日もまた来てね！<br>継続が力になります。`;
+        UI.show('scr-clear');
+    },
+};
+
+// ============================================================
+// MYLIST
+// ============================================================
+const Mylist = {
+    _currentTab: 'favorite',
+
+    open() {
+        this._currentTab = 'favorite';
+        this.switchTab('favorite');
+        UI.show('scr-mylist');
+    },
+
+    switchTab(listType) {
+        this._currentTab = listType;
+        document.querySelectorAll('.mylist-tab').forEach(t => {
+            t.classList.toggle('active-tab', t.dataset.ml === listType);
+        });
+        this.renderList();
+    },
+
+    getList(listType) {
+        return allPhrases.filter(p => Store.phraseStats[p.id] && Store.phraseStats[p.id][listType] === true);
+    },
+
+    renderList() {
+        const items = this.getList(this._currentTab);
+        const body = document.getElementById('mylist-body');
+        const practiceBtn = document.getElementById('mylist-practice-btn');
+
+        if (items.length === 0) {
+            body.innerHTML = '<div class="mylist-empty">まだ登録がありません</div>';
+            practiceBtn.style.display = 'none';
+            return;
+        }
+
+        practiceBtn.style.display = '';
+
+        const iconMap = { favorite: '❤️', reviewLater: '📌', weakManual: '⭐' };
+        const icon = iconMap[this._currentTab] || '📌';
+
+        body.innerHTML = items.map(p => `
+            <div class="mylist-item">
+                <div class="m-jp">${p.jp}</div>
+                <div class="m-en">${p.en}</div>
+                <span class="m-genre">${p.genre}</span>
+                <div class="m-actions">
+                    <button onclick="Mylist.remove('${p.id}','${this._currentTab}')">${icon} 解除</button>
+                </div>
+            </div>
+        `).join('');
+    },
+
+    remove(phraseId, listType) {
+        const s = Store.phraseStats[phraseId];
+        if (s) {
+            s[listType] = false;
+            if (listType === 'weakManual') s.manualCorrectCount = 0;
+            Store.save();
+        }
+        UI.toast('解除しました');
+        this.renderList();
+        // 結果画面のタグボタンも更新（戻ったとき用）
+        this.updateTagButtons();
+    },
+
+    // 結果画面のタグ状態を更新
+    updateTagButtons() {
+        const p = Practice._currentPhrase;
+        if (!p) return;
+        const s = Store.phraseStats[p.id];
+        if (!s) return;
+
+        const favBtn  = document.getElementById('tag-fav');
+        const revBtn  = document.getElementById('tag-rev');
+        const weakBtn = document.getElementById('tag-weak');
+
+        favBtn.className  = 'tag-btn' + (s.favorite   ? ' on-fav'  : '');
+        revBtn.className  = 'tag-btn' + (s.reviewLater ? ' on-rev'  : '');
+        weakBtn.className = 'tag-btn' + (s.weakManual  ? ' on-weak' : '');
+    },
+
+    toggle(field) {
+        const p = Practice._currentPhrase;
+        if (!p) return;
+        const s = Store.phraseStats[p.id];
+        if (!s) return;
+
+        s[field] = !s[field];
+        Store.save();
+
+        // トースト表示
+        const iconMap = { favorite: '❤️ お気に入り', reviewLater: '📌 あとで復習', weakManual: '⭐ 苦手登録' };
+        const label = iconMap[field] || field;
+        UI.toast(s[field] ? `${label}に追加しました` : `${label}を解除しました`);
+
+        this.updateTagButtons();
+    },
+
+    // マイリスト練習開始
+    startListPractice() {
+        const items = this.getList(this._currentTab);
+        if (items.length === 0) { UI.toast('このリストは空です'); return; }
+
+        Practice._listMode    = true;
+        Practice._listType    = this._currentTab;
+        Practice._listIds     = items.map(p => p.id);
+        Practice._listIdx     = 0;
+        Practice._listCorrect = 0;
+        Practice._listTotal   = 0;
+
+        // モード選択画面へ
+        const modeHead = document.querySelector('#scr-mode .header h1');
+        if (modeHead) modeHead.textContent = '📚 マイリスト練習';
+        Practice._pendingList = true;
+        UI.show('scr-mode');
+    },
+
+    // 結果画面で各問題に合わせてトグルを更新
+    refreshTagsForCurrent() {
+        this.updateTagButtons();
+    },
+};
+
+// ============================================================
+// MODE SELECT ROUTER
+
+// ============================================================
+function onModeSelect(mode) {
+    // モード選択画面のタイトルを通常に戻す
+    const modeHead = document.querySelector('#scr-mode .header h1');
+    if (modeHead) modeHead.textContent = 'モード選択';
+
+    if (Practice._pendingFree) {
+        Practice._pendingFree = false;
+        Practice.startFree(mode);
+    } else if (Practice._pendingList) {
+        Practice._pendingList = false;
+        Practice.startList(mode);
+    } else {
+        Practice.start(mode);
+    }
+}
+
+
+// ============================================================
+// INIT
+// ============================================================
+function init() {
+    Store.load();
+    TodayQ.init();
+    Dashboard.refresh();
+
+    if (TodayQ.isClear()) {
+        Practice.showClear();
+    } else {
+        UI.show('scr-dashboard');
+    }
+}
+
+init();
+</script>
+</body>
+</html>
